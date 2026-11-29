@@ -59,11 +59,20 @@ class MainScene(Scene):
         # фон для BigText
         sur = Surface((page.size[0], page.size[1]-page.size[1]//5))
         sur.fill((125, 125, 125, 125))
-        self.append(Img(page, (0, page.size[1]//5), sur))
+        self.listfon = Img(page, (0, page.size[1]//5), sur)
+        self.append(self.listfon)
         
         # список событий
         self.list = BigText(page, (0, page.size[1]//5), (page.size[0], page.size[1]-page.size[1]//5), self.font, color=(0,0,0))
         self.append(self.list)
+
+    def size_update(self, old, new, scale):
+        self.list.width_height = (new[0], new[1]-new[1]//5)
+        self.list.left_top = (0, new[1]//5)
+        self.listfon.img = Surface((new[0], new[1]-new[1]//5))
+        self.listfon.img.fill((125, 125, 125, 125))
+        self.listfon.left_top = (0, new[1]//5)
+        return super().size_update(old, new, scale)
 
     def quit(self, common: CommonEvent, quit: QuitEvent) -> bool:
         """
@@ -71,7 +80,6 @@ class MainScene(Scene):
         Пользователь запросил закрытие приложения (нажал на крестик окна, Alt+F4 или эквивалент в оконной системе).
         """
         return True
-    
 
     def app_terminating(self, common):
         self.printEvent("app_terminating (common)")
