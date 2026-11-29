@@ -1,4 +1,4 @@
-from PyForge.easel.app import App
+from PyForge.easel.app import App, WINDOW_RESIZABLE
 from PyForge.easel.scene import Scene
 from PyForge.easel.surface import Surface
 from PyForge.widget.button import Button
@@ -307,5 +307,5 @@ class MainScene(Scene):
         return super().dropcomplete(common, drop)
 
 def main(dir: str) -> int:
-    app = App(size=(1000, 600), scene=[MainScene])
+    app = App(size=(1000, 600), scene=[MainScene], flags=WINDOW_RESIZABLE)
     app.start()
