@@ -4,7 +4,7 @@ from PyForge.easel.surface import Surface
 from PyForge.widget.button import Button
 from PyForge.widget.text import BigText
 from PyForge.font import FontTTF
-from PyForge.easel.object import PfObjectIMG
+from PyForge.easel.object import PfObjectIMG, PfObject
 from  PyForge.easel.event import (Event,
         CommonEvent,
         DisplayEvent,
@@ -37,6 +37,7 @@ from  PyForge.easel.event import (Event,
         DropEvent,
         AudioDeviceEvent
     )
+from PyForge.pfmath.container import EmbeddedSceneAuto, Row, Container, ALIGN_START, TOP_LEFT, FILL, Column
 import os
 
 # класс PfObjectIMG с draw 
@@ -54,8 +55,7 @@ class MainScene(Scene):
     def __init__(self, page: App):
         super().__init__(page)
         self.font = FontTTF(os.path.join("assets", "fonts", "Oswald-Regular.ttf"))
-
-
+        
         # фон для BigText
         sur = Surface((page.size[0], page.size[1]-page.size[1]//5))
         sur.fill((125, 125, 125, 125))
@@ -64,11 +64,15 @@ class MainScene(Scene):
         
         # список событий
         self.list = BigText(page, (0, page.size[1]//5), (page.size[0], page.size[1]-page.size[1]//5), self.font, color=(0,0,0))
-        self.append(self.list)
+
+        self.append(EmbeddedSceneAuto(page, 
+                                      Column(page, [
+                                          Container(page, PfObject(page, (0, 0), (0, 0)), size_h=0.2, size_w=1, align=TOP_LEFT, resize=FILL), 
+                                          Container(page, self.list, size_h=0.8, size_w=1, align=TOP_LEFT, resize=FILL)],
+                                          align_h=ALIGN_START), (0, 0), page.size
+                                      ))
 
     def size_update(self, old, new, scale):
-        self.list.width_height = (new[0], new[1]-new[1]//5)
-        self.list.left_top = (0, new[1]//5)
         self.listfon.img = Surface((new[0], new[1]-new[1]//5))
         self.listfon.img.fill((125, 125, 125, 125))
         self.listfon.left_top = (0, new[1]//5)
