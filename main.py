@@ -12,7 +12,7 @@ else:
     mActivity = autoclass = None
 
 from PyForge.mobile.android_orientation import SDL_ORIENTATION_LANDSCAPE_LEFT, SDL_ORIENTATION_LANDSCAPE_RIGHT, SDL_ORIENTATION_PORTRAIT
-from PyForge import init
+from PyForge import init, getInitializedDevices
 
 
 import sdl2
@@ -22,6 +22,9 @@ from src.main import main
 
 if __name__ == '__main__':
     init()
+    if not getInitializedDevices(sdl2.SDL_INIT_VIDEO):
+        sys.exit(1)
+    
     # Устанавливаем подсказку ДО инициализации SDL
     # указывает как разместить окно
     sdl2.SDL_SetHint(sdl2.SDL_HINT_ORIENTATIONS, SDL_ORIENTATION_PORTRAIT)
@@ -38,5 +41,5 @@ if __name__ == '__main__':
             print("Удачное использование")
     except Exception as e:
         print("ОШИБКА ПРИ ИСПОЛЬЗОВАНИИ {e}")
-
+    
     main(os.path.dirname(os.path.abspath(__file__)))
