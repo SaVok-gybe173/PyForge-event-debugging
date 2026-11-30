@@ -1,3 +1,4 @@
+from PyForge.easel.platform import is_android
 if is_android():
     try:
         from PyForge.mobile.android import mActivity
@@ -12,7 +13,6 @@ else:
 
 from PyForge.mobile.android_orientation import SDL_ORIENTATION_LANDSCAPE_LEFT, SDL_ORIENTATION_LANDSCAPE_RIGHT, SDL_ORIENTATION_PORTRAIT
 from PyForge import init
-from PyForge.easel.platform import is_android
 
 
 import sdl2
