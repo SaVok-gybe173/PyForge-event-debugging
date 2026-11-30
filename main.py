@@ -1,6 +1,3 @@
-from PyForge.mobile.android_orientation import SDL_ORIENTATION_LANDSCAPE_LEFT, SDL_ORIENTATION_LANDSCAPE_RIGHT, SDL_ORIENTATION_PORTRAIT
-from PyForge import init
-from PyForge.easel.platform import is_android
 if is_android():
     try:
         from PyForge.mobile.android import mActivity
@@ -9,7 +6,14 @@ if is_android():
     except Exception as e:
         print(f"ОШИБКА ПРИ ИМПОРТЕ {e}")
 else:
+    import sys
+    print(f"Платформа {sys.platform}")
     mActivity = autoclass = None
+
+from PyForge.mobile.android_orientation import SDL_ORIENTATION_LANDSCAPE_LEFT, SDL_ORIENTATION_LANDSCAPE_RIGHT, SDL_ORIENTATION_PORTRAIT
+from PyForge import init
+from PyForge.easel.platform import is_android
+
 
 import sdl2
 import os
