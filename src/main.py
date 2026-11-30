@@ -319,5 +319,5 @@ class MainScene(Scene):
         return super().dropcomplete(common, drop)
 
 def main(dir: str) -> int:
-    app = App(size=(1000, 600), scene=[MainScene], flags=WINDOW_RESIZABLE)
+    app = App(size=(600, 1000), scene=[MainScene], flags=WINDOW_RESIZABLE)
     app.start()
