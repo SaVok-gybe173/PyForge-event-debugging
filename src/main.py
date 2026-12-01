@@ -65,9 +65,12 @@ class MainScene(Scene):
         # список событий
         self.list = BigText(page, (0, page.size[1]//5), (page.size[0], page.size[1]-page.size[1]//5), self.font, color=(0,0,0))
 
+        # верхний контейнер
+        self.left = Row(page, [Container(page, PfObject(page, (0, 0), (0, 0)), size_h=0.2, size_w=1, align=TOP_LEFT, resize=FILL, bgcolor=(125, 125, 125)), Container(page, PfObject(page, (0, 0), (0, 0)), size_h=0.2, size_w=1, align=TOP_LEFT, resize=FILL, bgcolor=(125, 125, 125))], size_h=1, size_w=1, spacing=5)
+
         self.append(EmbeddedSceneAuto(page, 
                                       Column(page, [
-                                          Container(page, PfObject(page, (0, 0), (0, 0)), size_h=0.2, size_w=1, align=TOP_LEFT, resize=FILL), 
+                                          Container(page, self.left, size_h=0.2, size_w=1, align=TOP_LEFT, resize=FILL), 
                                           Container(page, self.list, size_h=0.8, size_w=1, align=TOP_LEFT, resize=FILL)],
                                           align_h=ALIGN_START), (0, 0), page.size
                                       ))
