@@ -37,13 +37,61 @@ from  PyForge.easel.event import (Event,
         DropEvent,
         AudioDeviceEvent
     )
-from PyForge.pfmath.container import EmbeddedSceneAuto, Row, Container, ALIGN_START, TOP_LEFT, FILL, Column
-import os
+from PyForge.pfmath.container import EmbeddedSceneAuto, Row, Container, ALIGN_START, TOP_LEFT, FILL, FILL_W, Column, NATURAL
+from PyForge.font.ttf.font import Font
+from PyForge.font.ttf.render import render_text
+import os, sdl2
+
+fontPath = os.path.join("assets", "fonts", "Oswald-Regular.ttf")
 
 # класс PfObjectIMG с draw 
 class Img(PfObjectIMG):
     def draw(self, win):
         win.blit(self.img, self.left_top)
+
+class MtButton(Button):
+    IsTextInputActive: bool
+
+    def updateTextInput(self, _):
+        if self.IsTextInputActive:
+            sdl2.SDL_StopTextInput()
+        else:
+            sdl2.SDL_StartTextInput()
+        
+
+    def __init__(self, page):
+        self.font = FontTTF(fontPath)
+        self.IsTextInputActive = None
+        s = render_text(self.font, f"Input: {self.IsTextInputActive}", 24, (0, 0, 0))[0]
+        super().__init__(page, (0, 0), render_text(self.font, "None", 24, (0, 0, 0))[0], is_click=self.updateTextInput)
+
+    @property
+    def width_height(self):
+        return super().width_height
+
+    @width_height.setter
+    def width_height(self, width_height):
+        Button.width_height.fset(self, width_height)
+
+    def draw(self, screen):
+        return super().draw(screen)
+    
+    def update(self, dt):
+        if self.IsTextInputActive != sdl2.SDL_IsTextInputActive():
+            self.IsTextInputActive = not self.IsTextInputActive
+            img: Surface = render_text(self.font, f"Input: {self.IsTextInputActive}", 64, (0, 0, 0))[0]
+            self.img = Surface(img.get_size(), flags=0)
+            self.img.fill((255, 0, 0))
+            self.img.blit(img, (0, 0))
+            self.width_height = self.width_height
+
+    def windowevent(self, common, window):
+        if window.event == 6:
+            img: Surface = render_text(self.font, f"Input: {self.IsTextInputActive}", 64, (0, 0, 0))[0]
+            self.img = Surface(img.get_size(), flags=0)
+            self.img.fill((255, 0, 0))
+            self.img.blit(img, (0, 0))
+
 
 class MainScene(Scene):
     def clickButtonMain(self, num: int):
@@ -54,11 +102,11 @@ class MainScene(Scene):
 
     def __init__(self, page: App):
         super().__init__(page)
-        self.font = FontTTF(os.path.join("assets", "fonts", "Oswald-Regular.ttf"))
+        self.font = FontTTF(fontPath)
         
         # фон для BigText
         sur = Surface((page.size[0], page.size[1]-page.size[1]//5))
-        sur.fill((125, 125, 125, 125))
+        sur.fill((200, 200, 200))
         self.listfon = Img(page, (0, page.size[1]//5), sur)
         self.append(self.listfon)
         
@@ -66,14 +114,30 @@ class MainScene(Scene):
         self.list = BigText(page, (0, page.size[1]//5), (page.size[0], page.size[1]-page.size[1]//5), self.font, color=(0,0,0))
 
         # верхний контейнер
-        self.left = Row(page, [Container(page, PfObject(page, (0, 0), (0, 0)), size_h=0.2, size_w=1, align=TOP_LEFT, resize=FILL, bgcolor=(125, 125, 125)), Container(page, PfObject(page, (0, 0), (0, 0)), size_h=0.2, size_w=1, align=TOP_LEFT, resize=FILL, bgcolor=(125, 125, 125))], size_h=1, size_w=1, spacing=5)
+        self.left = Row(page, [
+                Column(page, [
+                    Container(page, MtButton(page), resize=NATURAL, bgcolor=(200, 200, 200), size_h=0.5), 
+                    Container(page, PfObject(page, (0, 0), (100, 100)), resize=FILL, bgcolor=(200, 200, 200), size_h=0.5)
+                ], spacing=4, size_w=0.33),
+                Column(page, [
+                        Container(page, PfObject(page, (0, 0), (100, 100)), resize=FILL, bgcolor=(200, 200, 200), size_h=0.5), 
+                        Container(page, PfObject(page, (0, 0), (100, 100)), resize=FILL, bgcolor=(200, 200, 200), size_h=0.5)
+                    ], spacing=4, size_w=0.33),
+                Column(page, [
+                        Container(page, PfObject(page, (0, 0), (100, 100)), resize=FILL, bgcolor=(200, 200, 200), size_h=0.5), 
+                        Container(page, PfObject(page, (0, 0), (100, 100)), resize=FILL, bgcolor=(200, 200, 200), size_h=0.5)
+                    ], spacing=4, size_w=0.33),
+                ], 
+            spacing=3, align_v=FILL)
 
         self.append(EmbeddedSceneAuto(page, 
-                                      Column(page, [
-                                          Container(page, self.left, size_h=0.2, size_w=1, align=TOP_LEFT, resize=FILL), 
-                                          Container(page, self.list, size_h=0.8, size_w=1, align=TOP_LEFT, resize=FILL)],
-                                          align_h=ALIGN_START), (0, 0), page.size
-                                      ))
+                                    Column(page, [
+                                        Container(page, self.left, size_h=0.2, align=TOP_LEFT, resize=FILL), 
+                                        Container(page, self.list, size_h=0.8, align=TOP_LEFT, resize=FILL)], 
+                                        spacing= 5,
+                                        align_h=ALIGN_START), 
+                                          (0, 0), page.size
+                                    ))
 
     def size_update(self, old, new, scale):
         self.listfon.img = Surface((new[0], new[1]-new[1]//5))
