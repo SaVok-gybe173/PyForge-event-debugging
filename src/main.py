@@ -49,6 +49,44 @@ class Img(PfObjectIMG):
     def draw(self, win):
         win.blit(self.img, self.left_top)
 
+class MtPos(Img):
+    pos = (0, 0)
+    def __init__(self, page):
+        self.font = FontTTF(fontPath)
+        super().__init__(page, (0, 0), render_text(self.font, str(self.pos), 24, (0, 0, 0))[0])
+    @property
+    def width_height(self):
+        return super().width_height
+
+    @width_height.setter
+    def width_height(self, width_height):
+        Button.width_height.fset(self, width_height)
+
+    def draw(self, screen):
+        return super().draw(screen)
+    
+    def update(self, dt):
+        if self.pos != self.page.mouse_pos:
+            self.pos = self.page.mouse_pos
+            img: Surface = render_text(self.font, str(self.pos), 64, (0, 0, 0))[0]
+            self.img = Surface(img.get_size(), flags=0)
+            self.img.fill((255, 0, 0))
+            self.img.blit(img, (0, 0))
+            self.width_height = self.width_height
+
+    def windowevent(self, common, window):
+        if window.event == 6:
+            img: Surface = render_text(self.font, str(self.pos), 64, (0, 0, 0))[0]
+            self.img = Surface(img.get_size(), flags=0)
+            self.img.fill((255, 0, 0))
+            self.img.blit(img, (0, 0))
+
+    def measure(self, avail_w, avail_h):
+        if self.width <= 0 or self.height <= 0:
+            return 0, 0
+        a = min(avail_w / self.width, avail_h / self.height)
+        return self.width * a, self.height * a
+
 class MtButton(Button):
     IsTextInputActive: bool
 
@@ -62,7 +100,6 @@ class MtButton(Button):
     def __init__(self, page):
         self.font = FontTTF(fontPath)
         self.IsTextInputActive = None
-        s = render_text(self.font, f"Input: {self.IsTextInputActive}", 24, (0, 0, 0))[0]
         super().__init__(page, (0, 0), render_text(self.font, "None", 24, (0, 0, 0))[0], is_click=self.updateTextInput)
 
     @property
@@ -79,7 +116,7 @@ class MtButton(Button):
     def update(self, dt):
         if self.IsTextInputActive != sdl2.SDL_IsTextInputActive():
             self.IsTextInputActive = not self.IsTextInputActive
-            img: Surface = render_text(self.font, f"Input: {self.IsTextInputActive}", 64, (0, 0, 0))[0]
+            img: Surface = render_text(self.font, f"Input: {self.IsTextInputActive}", 64, (0, 0, 255) if not self.IsTextInputActive else (0, 255, 0))[0]
             self.img = Surface(img.get_size(), flags=0)
             self.img.fill((255, 0, 0))
             self.img.blit(img, (0, 0))
@@ -87,7 +124,7 @@ class MtButton(Button):
 
     def windowevent(self, common, window):
         if window.event == 6:
-            img: Surface = render_text(self.font, f"Input: {self.IsTextInputActive}", 64, (0, 0, 0))[0]
+            img: Surface = render_text(self.font, f"Input: {self.IsTextInputActive}", 64,  (0, 0, 255) if not self.IsTextInputActive else (0, 255, 0))[0]
             self.img = Surface(img.get_size(), flags=0)
             self.img.fill((255, 0, 0))
             self.img.blit(img, (0, 0))
@@ -124,7 +161,7 @@ class MainScene(Scene):
                         Container(page, PfObject(page, (0, 0), (100, 100)), resize=FILL, bgcolor=(200, 200, 200), size_h=0.5)
                     ], spacing=4, size_w=0.33),
                 Column(page, [
-                        Container(page, PfObject(page, (0, 0), (100, 100)), resize=FILL, bgcolor=(200, 200, 200), size_h=0.5), 
+                        Container(page, MtPos(page), resize=FILL, bgcolor=(200, 200, 200), size_h=0.5), 
                         Container(page, PfObject(page, (0, 0), (100, 100)), resize=FILL, bgcolor=(200, 200, 200), size_h=0.5)
                     ], spacing=4, size_w=0.33),
                 ], 
